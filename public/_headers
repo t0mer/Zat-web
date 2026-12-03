@@ -1,0 +1,21 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: serial=(self), usb=(self), camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/firmware/*
+  Cache-Control: public, max-age=300
+  Content-Type: application/octet-stream
+
+/firmware/*/manifest.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=300
+
+/firmware/index.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=60
