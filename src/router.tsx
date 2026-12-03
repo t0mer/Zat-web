@@ -28,7 +28,6 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       ...navRoutes,
-      { path: 'build-from-source', element: <DocPage path="/flash" title="Build from source" /> },
       { path: '*', element: <NotFound /> },
     ],
   },

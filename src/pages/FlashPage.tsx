@@ -1,8 +1,7 @@
 import { AlertTriangle, Usb } from 'lucide-react'
-import { Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../components/ui/button'
-import { BuildFromSource } from '../lib/docs'
 import { cn } from '../lib/utils'
 import { useDocumentTitle } from '../lib/use-document-title'
 import { classifyError, createEspFlasher, type EspFlasher, type WritePart } from '../flasher/esp'
@@ -44,7 +43,6 @@ const VARIANT_SET = new Set<string>(BOARDS.map((b) => b.variant))
 export function FlashPage() {
   useDocumentTitle('Flash · Zat')
   const [params, setParams] = useSearchParams()
-  const [tab, setTab] = useState<'flash' | 'source'>('flash')
   const supported = typeof navigator !== 'undefined' && 'serial' in navigator
 
   const [index, setIndex] = useState<FirmwareIndex | null>(null)
@@ -220,58 +218,24 @@ export function FlashPage() {
         </p>
       </header>
 
-      <div role="tablist" aria-label="Flash options" className="border-border flex gap-2 border-b">
-        {(['flash', 'source'] as const).map((id) => (
-          <button
-            key={id}
-            role="tab"
-            type="button"
-            aria-selected={tab === id}
-            onClick={() => {
-              setTab(id)
-            }}
-            className={cn(
-              '-mb-px border-b-2 px-3 py-2 text-sm',
-              tab === id
-                ? 'border-primary font-medium'
-                : 'text-muted-foreground border-transparent',
-            )}
-          >
-            {id === 'flash' ? 'Flash' : 'Build from source'}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'source' && (
-        <Suspense fallback={<p className="text-muted-foreground text-sm">Loading…</p>}>
-          <BuildFromSource />
-        </Suspense>
-      )}
-
-      {tab === 'flash' && !supported && (
+      {!supported && (
         <div className="border-border bg-card rounded-2xl border p-5 text-sm">
           <p className="font-medium">This browser cannot flash boards.</p>
           <p className="text-muted-foreground mt-1">
             Flashing uses Web Serial, which works only in Chrome, Edge and Opera on a desktop with a
-            USB cable. Firefox and Safari cannot flash. Use the build instructions instead.
+            USB cable. Firefox and Safari cannot flash.
           </p>
         </div>
       )}
 
-      {tab === 'flash' && supported && index && !hasVersions && (
+      {supported && index && !hasVersions && (
         <div className="border-border rounded-2xl border border-dashed p-6 text-sm">
           <p className="font-medium">No firmware has been published yet.</p>
-          <p className="text-muted-foreground mt-1">
-            Build the firmware yourself in the Arduino IDE, following{' '}
-            <Link className="underline" to="/build-from-source">
-              build from source
-            </Link>
-            .
-          </p>
+          <p className="text-muted-foreground mt-1">Check back after the next release.</p>
         </div>
       )}
 
-      {tab === 'flash' && supported && hasVersions && (
+      {supported && hasVersions && (
         <>
           <fieldset
             className="flex flex-col gap-3"
@@ -352,7 +316,7 @@ export function FlashPage() {
                   {(850.15 + Number.parseInt(manifest.zat.defaults.channel, 16)).toFixed(2)} MHz),
                   level {manifest.zat.defaults.level}, power {manifest.zat.defaults.powerDbm} dBm.
                   Both boards must use the same network ID, channel and level. Check that the
-                  frequency is allowed where you live. To change them, build from source.
+                  frequency is allowed where you live.
                 </p>
               </div>
             )}

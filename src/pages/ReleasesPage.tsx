@@ -63,11 +63,7 @@ export function ReleasesPage() {
       )}
       {state.status === 'ready' && state.releases.length === 0 && (
         <p className="border-border text-muted-foreground rounded-2xl border border-dashed p-6 text-sm">
-          No firmware has been published yet. See{' '}
-          <Link className="underline" to="/build-from-source">
-            build from source
-          </Link>
-          .
+          No firmware has been published yet. Check back after the next release.
         </p>
       )}
       {state.status === 'ready' &&

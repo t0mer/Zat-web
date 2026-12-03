@@ -13,7 +13,4 @@ export const DOC_PAGES: Readonly<Record<string, LazyExoticComponent<ComponentTyp
   '/troubleshooting': lazy(() => import('../content/troubleshooting.mdx')),
 }
 
-/** The flasher page embeds this MDX as its "Build from source" tab. */
-export const BuildFromSource = lazy(() => import('../content/build-from-source.mdx'))
-
 export const GITHUB_REPO_URL = 'https://github.com/t0mer/Zat'

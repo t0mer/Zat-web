@@ -98,45 +98,51 @@ describe('assertNoNvsOverlap', () => {
   const nvs = { offset: 0x9000, size: 0x5000 } // [0x9000, 0xE000)
 
   it('allows a part that ends exactly where NVS starts', () => {
-    expect(() => { assertNoNvsOverlap([{ path: 'p', offset: 0x8000, size: 0x1000 }], nvs); },
-    ).not.toThrow()
+    expect(() => {
+      assertNoNvsOverlap([{ path: 'p', offset: 0x8000, size: 0x1000 }], nvs)
+    }).not.toThrow()
   })
 
   it('allows a part that starts exactly where NVS ends', () => {
-    expect(() => { assertNoNvsOverlap([{ path: 'p', offset: 0xe000, size: 0x2000 }], nvs); },
-    ).not.toThrow()
+    expect(() => {
+      assertNoNvsOverlap([{ path: 'p', offset: 0xe000, size: 0x2000 }], nvs)
+    }).not.toThrow()
   })
 
   it('rejects a part overlapping by a single byte at the start', () => {
-    expect(() => { assertNoNvsOverlap([{ path: 'p', offset: 0x8000, size: 0x1001 }], nvs); }).toThrow(
-      ManifestError,
-    )
+    expect(() => {
+      assertNoNvsOverlap([{ path: 'p', offset: 0x8000, size: 0x1001 }], nvs)
+    }).toThrow(ManifestError)
   })
 
   it('rejects a part overlapping by a single byte at the end', () => {
-    expect(() => { assertNoNvsOverlap([{ path: 'p', offset: 0xdfff, size: 0x10 }], nvs); }).toThrow(
-      ManifestError,
-    )
+    expect(() => {
+      assertNoNvsOverlap([{ path: 'p', offset: 0xdfff, size: 0x10 }], nvs)
+    }).toThrow(ManifestError)
   })
 
   it('rejects a part that fully contains the NVS range', () => {
-    expect(() => { assertNoNvsOverlap([{ path: 'p', offset: 0x0, size: 0x20000 }], nvs); }).toThrow(
-      ManifestError,
-    )
+    expect(() => {
+      assertNoNvsOverlap([{ path: 'p', offset: 0x0, size: 0x20000 }], nvs)
+    }).toThrow(ManifestError)
   })
 
   it('never flags zero-size parts, even inside the NVS range', () => {
-    expect(() => { assertNoNvsOverlap([{ path: 'empty', offset: 0x9800, size: 0 }], nvs); },
-    ).not.toThrow()
+    expect(() => {
+      assertNoNvsOverlap([{ path: 'empty', offset: 0x9800, size: 0 }], nvs)
+    }).not.toThrow()
   })
 
   it('treats a zero-size NVS range as no range', () => {
-    expect(() => { assertNoNvsOverlap([{ path: 'p', offset: 0, size: 0x100000 }], { offset: 0x9000, size: 0 }); },
-    ).not.toThrow()
+    expect(() => {
+      assertNoNvsOverlap([{ path: 'p', offset: 0, size: 0x100000 }], { offset: 0x9000, size: 0 })
+    }).not.toThrow()
   })
 
   it('flags the merged image when it is used in update mode', () => {
     const merged = { path: 'merged.bin', offset: 0, size: 0x90000 }
-    expect(() => { assertNoNvsOverlap([merged], nvs); }).toThrow(/merged.bin.*overlaps the NVS/)
+    expect(() => {
+      assertNoNvsOverlap([merged], nvs)
+    }).toThrow(/merged.bin.*overlaps the NVS/)
   })
 })
