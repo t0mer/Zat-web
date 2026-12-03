@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://zat-web.example.workers.dev/</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/hardware</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/wiring</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/flash</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/setup</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/management</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/configuration</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/home-assistant</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/protocol</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/security</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/troubleshooting</loc></url>
+  <url><loc>https://zat-web.example.workers.dev/releases</loc></url>
+</urlset>

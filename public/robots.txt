@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zat-web.example.workers.dev/sitemap.xml
