@@ -1,0 +1,9 @@
+dist
+node_modules
+public/firmware
+public/media
+worker-configuration.d.ts
+.wrangler
+test-results
+playwright-report
+coverage
