@@ -27,6 +27,11 @@ export default tseslint.config(
     },
   },
   {
+    // Test fixtures index into known-shaped arrays; a failed index should fail the test loudly.
+    files: ['tests/**/*.ts', 'e2e/**/*.ts'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
+  },
+  {
     files: ['worker/**/*.ts'],
     languageOptions: { globals: globals.serviceworker },
   },
