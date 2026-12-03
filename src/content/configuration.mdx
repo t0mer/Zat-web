@@ -1,0 +1,108 @@
+# Configuration
+
+All settings are compile-time `#define`s. Each sketch has its own copy of `config.h`, so the
+transmitter and receiver are configured separately. The radio settings must match on both
+boards, and everything else follows the board it belongs to.
+
+You can override five settings with a build flag instead of editing `config.h`:
+
+- `LR22_LEVEL`
+- `LR22_CHANNEL`
+- `LR22_POWER_DBM`
+- `NETWORK_ID`
+- `TEST_MODE` (transmitter only)
+
+For example, `-DNETWORK_ID=0xA102`. The `LR22_*` values are C strings, so the flag must keep the
+quotes: `-DLR22_LEVEL=\"2\"`. Pass the same pairing flags to both builds, because each sketch is
+built separately. Every other setting (pins, timing, MQTT and `secrets.h`) must be changed in the
+files.
+
+## Radio and pairing
+
+These defines live in `config.h` in both sketches. `LR22_LEVEL`, `LR22_CHANNEL` and `NETWORK_ID`
+must match on both sides. `LR22_POWER_DBM` can differ, because the receiver never transmits.
+
+<ConfigTable />
+
+`LR22_CHANNEL` is written as two hex digits. The frequency is 850.15 MHz plus the channel in MHz,
+so `41` (hex, 65) gives 915.15 MHz, the module default. Use a frequency that your local regulations
+allow.
+
+`NETWORK_ID` is a 16-bit pair ID. Packets that carry another ID are ignored, so several
+transmitter and receiver pairs can share a channel.
+
+### Air-rate levels
+
+`LR22_LEVEL` selects one of eight air rates from the DX-LR22 application guide (section 5.3.2).
+
+<AirRateTable />
+
+At level 3 a 59-byte reading takes about 0.1 s on air. Lower levels reach further but take longer
+per packet.
+
+### Fixed LR22 settings
+
+Each board applies these settings at boot (`lr22_esp32.h`):
+
+- `MODE0`: transparent mode.
+- `SLEEP2`: always receiving.
+- `SWITCH0`: M0 and M1 are ignored.
+- `PACKET3`: 230-byte sub-packets, so one reading is one LoRa packet.
+- `CRC1` and `IQ1`.
+- `DRSSI`: `1` on the receiver, because the module adds an RSSI byte after each packet, and `0`
+  on the transmitter.
+
+## Pins and serial ports
+
+- `PIN_LR22_RX` (default `26`): ESP32 RX, from the LR22 TXD pin.
+- `PIN_LR22_TX` (default `27`): ESP32 TX, to the LR22 RXD pin.
+- `PIN_LR22_AUX` (default `25`): LR22 AUX. It is high while the module is busy.
+- `LR22_BAUD` (default `9600`): LR22 UART speed. This is the module default and is not changed.
+- `PIN_P1_RX` (default `16`): P1 Data input on the transmitter.
+- `P1_BAUD` (default `115200`): P1 UART speed, 8N1 and inverted in software.
+- `LOG_BAUD` (default `115200`): USB serial log speed.
+
+## Timing
+
+- `TX_PERIOD_MS` (default `5000`, transmitter): the minimum time between packets.
+- `P1_STALE_MS` (default `30000`, transmitter): readings older than this are not sent.
+- `STATUS_PERIOD_MS` (default `60000`, transmitter): the interval of status packets while P1 is
+  silent.
+- `METER_TIMEOUT_MS` (default `20000`, receiver): meter entities become unavailable after this
+  long without data.
+- `LINK_TIMEOUT_MS` (default `75000`, receiver): the `LoRa link` sensor turns off after this long
+  without any packet.
+
+Keep `LINK_TIMEOUT_MS` longer than `STATUS_PERIOD_MS`. Otherwise the link sensor drops between
+status packets while the meter is silent.
+
+## MQTT and Home Assistant
+
+These defines are in the receiver's `config.h`.
+
+- `MQTT_BASE_TOPIC` (default `"p1lora"`): the topic prefix. Topics look like
+  `p1lora/<network id>/...`.
+- `HA_DISCOVERY_PREFIX` (default `"homeassistant"`): the Home Assistant discovery prefix.
+- `HA_DEVICE_NAME` (default `"Electricity meter"`): the device name. Entity IDs become
+  `sensor.electricity_meter_*`.
+
+See [Home Assistant and MQTT](/home-assistant) for the topics and entities that these defines
+produce.
+
+## Credentials
+
+These values are in the receiver's `secrets.h`. The shipped file has empty values.
+
+- `WIFI_SSID` (default `""`): the WiFi network. It must be a 2.4 GHz network.
+- `WIFI_PASSWORD` (default `""`): the WiFi password.
+- `MQTT_HOST` (default `""`): the broker host name or IP address.
+- `MQTT_PORT` (default `1883`): the broker port. The connection is plain TCP, and TLS is not
+  supported.
+- `MQTT_USER` (default `""`): the broker user name. Set it to `nullptr` if the broker accepts
+  anonymous clients.
+- `MQTT_PASS` (default `""`): the broker password.
+- `OTA_HOSTNAME` (default `""`): the hostname for WiFi and Arduino OTA. Set a value, for example
+  `p1lora-receiver`.
+- `OTA_PASSWORD` (default `""`): the OTA password. An empty value means no password.
+
+See [Security](/security) before you fill in `secrets.h`.

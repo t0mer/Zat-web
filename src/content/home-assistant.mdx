@@ -1,0 +1,105 @@
+# Home Assistant and MQTT
+
+The receiver publishes every value to MQTT with Home Assistant discovery, so the sensors appear
+in Home Assistant without manual configuration. The entity names keep the names of the earlier
+ESPHome version of this project (device `Electricity meter`), so dashboards and automations built
+for that version keep working once the old ESPHome device is removed.
+
+## Topics
+
+With the default `NETWORK_ID` of `0xA101`, the base topic is `p1lora/a101`. The MQTT client ID and
+the discovery node ID are `p1lora_a101`. All states are published **retained**, so Home Assistant
+gets the last values after a restart.
+
+<MqttTopicTable />
+
+Discovery configs go to `homeassistant/sensor/p1lora_a101/<key>/config` and
+`homeassistant/binary_sensor/p1lora_a101/link/config`. The receiver subscribes to
+`homeassistant/status` and publishes discovery again when Home Assistant reports `online`.
+
+## Availability
+
+- The meter entities are available only while both `bridge` and `meter` are `online`.
+- The diagnostic entities depend only on `bridge`. You can still see the RSSI and the link state
+  while the meter is silent.
+- `Energy Total` and `Export Total` are published only when all three tariff values are present.
+- The `LoRa link` sensor turns off after 75 s without any packet.
+- An MQTT Last Will marks the whole bridge offline if the receiver disconnects.
+
+## Entities
+
+There are 22 sensors plus the `LoRa link` connectivity sensor.
+
+<EntityTable />
+
+## Energy dashboard
+
+For the Home Assistant Energy dashboard, use `Energy Total` as grid consumption and `Export Total`
+as return to grid. You can also add the per-tariff sensors separately.
+
+## Dashboard
+
+The `homeassistant/` folder holds a ready-made dashboard and the helper sensors it needs. They
+come from [mp3llll/iec-p1-esphome-3phase](https://github.com/mp3llll/iec-p1-esphome-3phase)
+(MIT) and use the same entity IDs (`sensor.electricity_meter_*`) as this receiver. The card text
+is in Hebrew and laid out right to left.
+
+![Home Assistant electricity dashboard](/media/ha-dashboard.png)
+
+The folder contains three files:
+
+- Download `homeassistant/configuration.yaml`: helper sensors. It adds daily and monthly
+  `utility_meter`, baseload, peak today, a comparison with yesterday, cost and a month forecast.
+- Download `homeassistant/dashboard-views.yaml`: the full dashboard. Paste it into the Raw
+  configuration editor.
+- Download `homeassistant/dashboard.yaml`: the same dashboard as a single card, for a Manual card
+  on an existing dashboard.
+
+### Requirements
+
+The dashboard uses three custom cards that are not part of Home Assistant. Install them from
+[HACS](https://hacs.xyz):
+
+- **Mushroom**
+- **ApexCharts Card**
+- **card-mod** (it provides `custom:mod-card`)
+
+Reload the browser after installing. Without these cards the dashboard shows "Configuration error"
+or "Custom element doesn't exist".
+
+### Install
+
+1. Merge `homeassistant/configuration.yaml` into your own `configuration.yaml`. It adds
+   `utility_meter:`, `sensor:` and `template:` sections. If you already have one of these keys, add
+   the entries to it instead of repeating the key. Then run Developer tools, YAML, **Check
+   configuration**, and restart Home Assistant.
+2. Go to Settings, Dashboards, **Add dashboard**, and open it.
+3. Click the pencil icon, then the three-dot menu, then **Raw configuration editor**. Replace
+   everything with the contents of `homeassistant/dashboard-views.yaml` and save.
+
+### Adjust before relying on the numbers
+
+- **Price.** The `Electricity Price` sensor uses `price_with_vat = 0.6352` ILS/kWh and a 0%
+  discount. `Electricity Forecast Month` uses `fixed_charge = 0`. Change them to match your tariff
+  and bill.
+- **Gauge limit.** The load gauge uses `max: 17` (3x25 A). Set it to `27` for 3x40 A.
+
+### History
+
+Click a tile on the dashboard to open its history.
+
+![Power history, 5-minute aggregated](/media/Consumption.png)
+
+![Electricity Peak Today history](/media/peak.png)
+
+![Electricity Cost Today history](/media/cost-today.png)
+
+![Power split between the three phases](/media/phases.png)
+
+![Power L1 history](/media/power-l1.png)
+
+![Power L2 history](/media/power-l2.png)
+
+![Power L3 history](/media/power-l3.png)
+
+![Power history](/media/power.png)

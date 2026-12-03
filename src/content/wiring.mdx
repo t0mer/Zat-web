@@ -1,0 +1,45 @@
+## DX-LR22 to ESP32
+
+Both boards wire the LR22 the same way.
+
+| LR22 pin | ESP32 pin         | `config.h`                             |
+| -------- | ----------------- | -------------------------------------- |
+| TXD      | GPIO26 (ESP32 RX) | `PIN_LR22_RX`                          |
+| RXD      | GPIO27 (ESP32 TX) | `PIN_LR22_TX`                          |
+| AUX      | GPIO25            | `PIN_LR22_AUX`                         |
+| M0, M1   | not connected     | `AT+SWITCH0` makes them module outputs |
+| VCC      | ESP32 VIN (5V)    | The module board is marked 3.3–5.5 V.  |
+| GND      | ESP32 GND         |                                        |
+
+## P1 port to ESP32
+
+The transmitter also connects to the meter's P1 port with an RJ12 (6P6C) cable.
+
+![P1 to ESP32 wiring: RJ12 pins, the two 1 kΩ resistors and the LR22 power](/media/zat.png)
+
+In this build the ESP32 sits on a screw-terminal breakout board, and the LR22 power wires share the VIN and GND terminals with the P1 power.
+
+| P1 pin (RJ12) | Signal       | Connect to                                                         |
+| ------------- | ------------ | ------------------------------------------------------------------ |
+| 1             | +5V          | ESP32 5V (VIN), and through a 1 kΩ resistor to pin 2               |
+| 2             | Data Request | Through a 1 kΩ resistor to pin 1 (+5V); this enables the P1 output |
+| 3             | Data GND     | ESP32 GND                                                          |
+| 4             | not used     | —                                                                  |
+| 5             | Data         | GPIO16 (RX2, `PIN_P1_RX`), with a 1 kΩ pull-up resistor to 3.3V    |
+| 6             | Power GND    | ESP32 GND                                                          |
+
+## Notes on the P1 signal
+
+<Callout type="warning">
+
+The pull-up on P1 pin 5 must go to **3.3V, not 5V**. P1 Data is an open-collector output, so the pull-up is what makes the line high. Pulling it up to 3.3V keeps the signal safe for the ESP32 input.
+
+</Callout>
+
+The signal is still inverted in software, so no transistor or inverter is needed. The pin numbers follow the DSMR P1 standard. Check your meter's documentation if it differs.
+
+## The transmitter build
+
+|                                                                         Inside the enclosure                                                                         |                                                                        Installed at the meter                                                                         |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| ![Transmitter enclosure open: ESP32 on a screw-terminal board in the lid, DX-LR22 module in the box, RJ12 cable entering from the side](/media/zat-transmitter.jpeg) | ![Transmitter enclosure mounted next to the Kaifa meter, with the RJ12 cable plugged into the meter's P1 port and the LoRa antenna on top](/media/zat-connected.jpeg) |

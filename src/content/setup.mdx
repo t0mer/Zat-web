@@ -1,0 +1,51 @@
+## Before you start
+
+Zat is configured at build time. Fill in the receiver's WiFi, MQTT and OTA values in `P1LoRaReceiver/secrets.h`, then flash both boards as described in [Build from source](/build-from-source). Both boards must use the same `NETWORK_ID`, `LR22_CHANNEL` and `LR22_LEVEL`.
+
+{/* TODO: verify onboarding flow. The README and this checkout's firmware contain no setup access point, BOOT-button handling, captive portal or admin login. Do not publish AP names, passwords or portal fields until confirmed against the firmware. */}
+
+## Check the serial logs
+
+Both boards log at 115200 baud (`LOG_BAUD`). Open a serial monitor at that speed after flashing. On a working setup you will see lines like these:
+
+```text
+# transmitter
+LR22 ready (0 setting(s) changed)
+P1 ok #12 fields=0x3FFFF P=1234W T1=12345678Wh
+TX seq=13 data
+
+# receiver
+WiFi connected, IP ...
+MQTT connecting... ok
+MQTT discovery published
+RX seq=13 fields=0x3FFFF RSSI=-62 received=13 lost=0
+```
+
+### What the lines mean
+
+| Line                                | Meaning                                                                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `LR22 ready (n setting(s) changed)` | The LoRa modem is configured. `n` is the number of settings that differed from `config.h` and were changed at this boot. |
+| `TX seq=13 data`                    | The transmitter sent a meter reading packet.                                                                             |
+| `WiFi connected, IP ...`            | The receiver joined your WiFi network.                                                                                   |
+| `MQTT connecting... ok`             | The receiver connected to the broker.                                                                                    |
+| `MQTT discovery published`          | Home Assistant discovery messages were sent.                                                                             |
+| `RX seq=13 ... RSSI=-62`            | The receiver got packet 13. `RSSI` is the radio signal strength in dBm.                                                  |
+
+Entities appear in Home Assistant after discovery. See [Home Assistant](/home-assistant) for the topics and entity list.
+
+## Common log messages
+
+| Log message                                        | Likely cause                                                                                                                |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `LR22: no answer to +++ (check wiring, 9600 baud)` | TXD/RXD swapped, wrong RX/TX pins, or the module isn't powered. The board keeps running with the module's current settings. |
+| `TX seq=… status (no P1 data)`                     | The transmitter gets no valid telegrams. Check the P1 Data wiring (GPIO16) and its pull-up to 3.3V.                         |
+| `MQTT connecting... failed, state <n>`             | Wrong `MQTT_HOST`, port or credentials. `<n>` is the PubSubClient state code (for example `5` = not authorized).            |
+
+For the full list, see the troubleshooting page.
+
+<Callout type="warning">
+
+**Security caveats.** The radio link has no encryption or authentication. Anyone in range can read your meter values, or send packets with your network ID that the receiver accepts. MQTT is plain TCP with no TLS. With an empty `OTA_PASSWORD`, anyone on your LAN can flash new firmware to the receiver. Set an OTA password, keep the broker on your LAN and use a dedicated MQTT user.
+
+</Callout>

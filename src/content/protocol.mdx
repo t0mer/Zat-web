@@ -1,0 +1,40 @@
+# Radio packet format
+
+Each reading is sent as one 59-byte packet, defined in `p1_packet.h`. All multi-byte fields are
+little-endian.
+
+<PacketMap />
+
+| Bytes | Content                                                                                |
+| ----- | -------------------------------------------------------------------------------------- |
+| 0     | Magic `0xE1`                                                                           |
+| 1     | Format version (`1`)                                                                   |
+| 2–3   | Network ID                                                                             |
+| 4–5   | Sequence number                                                                        |
+| 6–8   | Present mask (bit _i_ = field _i_ was in the telegram); `0` = status packet            |
+| 9–10  | P1 telegrams dropped (bad CRC or cut off) since the transmitter started; 16-bit, wraps |
+| 11–34 | Energy imported T1–T3 and exported T1–T3, 6 × uint32 Wh                                |
+| 35    | Active tariff                                                                          |
+| 36–45 | Power import, export, L1, L2, L3, 5 × uint16 W                                         |
+| 46–51 | Voltage L1–L3, 3 × uint16 in 0.1 V                                                     |
+| 52–57 | Current L1–L3, 3 × uint16 in 0.01 A                                                    |
+| 58    | CRC-8 (poly `0x07`) over bytes 0–57                                                    |
+
+## Values and limits
+
+Values that are too large for their field are clamped. The power fields are 16-bit, so anything
+over 65.535 kW is sent as 65535 W.
+
+Values are sent as fixed-point integers (Wh, W, 0.1 V and 0.01 A), so kWh totals keep all three
+decimals.
+
+## Sequence numbers and loss
+
+The receiver counts gaps in the sequence numbers as lost packets and shows the count in its serial
+log. A jump of 1000 or more is treated as a transmitter restart.
+
+## Status packets
+
+While no fresh meter data exists, the transmitter sends a status packet every 60 s. A status packet
+has a present mask of `0` and carries no meter values. It lets you tell a silent meter apart from a
+down radio link.

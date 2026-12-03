@@ -1,0 +1,21 @@
+# Troubleshooting
+
+Start with the serial logs. Both boards log at 115200 baud (`LOG_BAUD`). A working setup prints
+lines such as `LR22 ready (0 setting(s) changed)` on the transmitter and `MQTT discovery published`
+on the receiver. Match the message you see against the list below.
+
+Most problems fall into one of three groups:
+
+- **Radio.** The modem does not answer, or the two boards cannot hear each other. Check the LR22
+  wiring (TXD, RXD and AUX), and that `NETWORK_ID`, `LR22_LEVEL` and `LR22_CHANNEL` are the same on
+  both sides.
+- **Meter.** The transmitter gets no valid telegrams. Check the P1 wiring, the pull-up to 3.3 V on
+  GPIO16 and the resistor between P1 pins 1 and 2. The `P1 CRC errors` diagnostic entity in Home
+  Assistant counts dropped telegrams.
+- **MQTT.** The receiver connects to WiFi but not to the broker. Check `MQTT_HOST`, `MQTT_PORT` and
+  the credentials in `secrets.h`.
+
+An empty energy dashboard usually means the meter uses different OBIS codes. See
+[Hardware](/hardware) for the codes the parser reads.
+
+<TroubleshootingList />

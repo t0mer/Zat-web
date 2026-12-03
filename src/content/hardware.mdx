@@ -1,0 +1,48 @@
+## Parts list
+
+Zat uses two ESP32 DevKits and two DX-LR22 LoRa modules. The transmitter also needs an RJ12 cable and two 1 kΩ resistors.
+
+| Part                       | Qty | Notes                                                                                                                     |
+| -------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------- |
+| ESP32-WROOM DevKit         | 2   | One at the meter, one within WiFi range. Pin numbers in `config.h` assume a DevKit.                                       |
+| DX-SMART DX-LR22-900T22D   | 2   | UART LoRa modem (LLCC68). The driver follows the module's "serial port application guide" v2.2.                           |
+| RJ12 cable (6P6C)          | 1   | From the meter's P1 port to the transmitter ESP32. Use a 6-wire cable: the transmitter takes its power from pins 1 and 6. |
+| Resistor, 1 kΩ             | 1   | Between P1 pin 1 (+5V) and pin 2 (Data Request), so the meter sends telegrams.                                            |
+| Resistor, 1 kΩ             | 1   | Pull-up between GPIO16 (RX2, P1 Data) and 3.3V on the transmitter ESP32.                                                  |
+| Smart meter with a P1 port | 1   | The parser targets the IEC Kaifa three-phase meter (see below).                                                           |
+
+## Power and network requirements
+
+The transmitter is meant to be powered from the meter's P1 port. Check that your meter's P1 port can supply the ESP32 plus the LR22 at your transmit power.
+
+The receiver needs a 2.4 GHz WiFi network.
+
+<Callout type="info">
+
+The transmitter's power comes from the P1 port, so budget for both the ESP32 and the LR22 at the transmit power you choose. See [Wiring](/wiring) for the pin-by-pin connections.
+
+</Callout>
+
+## Meter compatibility
+
+The parser reads these OBIS codes:
+
+| OBIS                               | Value                                |
+| ---------------------------------- | ------------------------------------ |
+| `1-0:1.8.11` / `1.8.12` / `1.8.13` | Energy imported, tariffs T1–T3 (kWh) |
+| `1-0:2.8.11` / `2.8.12` / `2.8.13` | Energy exported, tariffs T1–T3 (kWh) |
+| `0-0:96.14.1`                      | Active tariff                        |
+| `1-0:1.7.0` / `1-0:2.7.0`          | Power imported / exported (kW)       |
+| `1-0:21.7.0` / `41.7.0` / `61.7.0` | Power L1 / L2 / L3 (kW)              |
+| `1-0:32.7.0` / `52.7.0` / `72.7.0` | Voltage L1 / L2 / L3 (V)             |
+| `1-0:31.7.0` / `51.7.0` / `71.7.0` | Current L1 / L2 / L3 (A)             |
+
+<Callout type="warning">
+
+Meters that use other codes, for example the Dutch `1-0:1.8.1` / `1.8.2` tariffs, won't fill the energy fields unless you change `P1_FIELDS` in `p1_packet.cpp` on both sides.
+
+</Callout>
+
+{/* TODO: hardware downloads not in this checkout */}
+
+The KiCad files, Gerber archives, bill of materials and enclosure models are published separately and are not part of this checkout.

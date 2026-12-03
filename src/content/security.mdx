@@ -1,0 +1,39 @@
+# Security notes
+
+Zat is designed for a home LAN. The points below describe what the code does and does not protect.
+
+<Callout type="warning">
+
+**Keep credentials out of git.** `P1LoRaReceiver/secrets.h` is tracked with empty values. Once you
+fill it in, `git add -A` or `git commit -a` picks it up. To stop tracking local changes, run
+`git update-index --skip-worktree P1LoRaReceiver/secrets.h`.
+
+</Callout>
+
+<Callout type="warning">
+
+**The radio link has no encryption or authentication.** Packets have a CRC-8 and a network ID, but
+no encryption or signature. Anyone in range can read your meter values, or send packets with your
+network ID that the receiver accepts. Treat the values as informational, not as a control or
+billing source.
+
+</Callout>
+
+<Callout type="warning">
+
+**MQTT is plain TCP.** There is no TLS support. Keep the broker on your LAN and use a dedicated MQTT
+user.
+
+</Callout>
+
+<Callout type="warning">
+
+**Set an OTA password.** With an empty `OTA_PASSWORD`, anyone on the LAN can flash new firmware to
+the receiver.
+
+</Callout>
+
+{/* TODO: verify: the spec asks for two more caveats, that the management UI is plain HTTP with Digest
+auth and that the receiver setup AP password is shared and public. Neither the README nor the
+firmware sources at this commit describe a management UI or setup AP, so they are not written here
+yet. */}

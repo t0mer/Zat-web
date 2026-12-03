@@ -1,0 +1,26 @@
+# Device management
+
+{/* TODO: verify: the README has no "Device management" section, and the firmware sources at this
+commit contain no management web page, setup access point or authentication code (no WebServer,
+Preferences or Digest references). Keep this page as a placeholder until the receiver and
+transmitter management content is confirmed against the code. */}
+
+At this commit the firmware has no management web page. The settings that can be changed are
+compile-time `#define`s in each sketch's `config.h`, and the receiver's credentials are in
+`secrets.h`. See [Configuration](/configuration) for the full list.
+
+## What you can set today
+
+- **Receiver:** WiFi, MQTT and OTA credentials in `secrets.h`. OTA updates use `OTA_HOSTNAME`
+  and `OTA_PASSWORD`.
+- **Transmitter and receiver:** the radio pairing values (`NETWORK_ID`, `LR22_CHANNEL`,
+  `LR22_LEVEL`, `LR22_POWER_DBM`) and the timers. Changing a pairing value on one board requires
+  the same change on the other.
+
+## Timers
+
+- `TX_PERIOD_MS` (transmitter): the minimum time between packets, 5 s by default.
+- `P1_STALE_MS` (transmitter): readings older than 30 s are not sent.
+- `STATUS_PERIOD_MS` (transmitter): a status packet is sent every 60 s while P1 is silent.
+- `METER_TIMEOUT_MS` (receiver): meter entities become unavailable after 20 s without data.
+- `LINK_TIMEOUT_MS` (receiver): the `LoRa link` sensor turns off after 75 s without any packet.
