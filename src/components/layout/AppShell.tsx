@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 import { MobileNav } from './MobileNav'
 import { NavList } from './NavList'
@@ -6,16 +6,34 @@ import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 import { Sheet } from '../ui/sheet'
 import { NAV_ITEMS } from '../../lib/nav'
+import { SearchDialog } from './SearchDialog'
 
 /** Responsive frame: sidebar (≥1024), drawer (768–1023), bottom bar (<768). */
 export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen((open) => !open)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [])
 
   return (
     <div className="flex min-h-screen flex-col">
       <TopBar
         onOpenDrawer={() => {
           setDrawerOpen(true)
+        }}
+        onOpenSearch={() => {
+          setSearchOpen(true)
         }}
       />
       <div className="flex flex-1">
@@ -34,6 +52,7 @@ export function AppShell() {
           }}
         />
       </Sheet>
+      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       <MobileNav />
     </div>
   )

@@ -7,12 +7,13 @@ import { cn } from '../../lib/utils'
 
 interface TopBarProps {
   onOpenDrawer: () => void
+  onOpenSearch: () => void
 }
 
 export const GITHUB_URL = 'https://github.com/t0mer/Zat'
 
-/** Sticky header. Search is a placeholder until the command palette lands (phase 1b). */
-export function TopBar({ onOpenDrawer }: TopBarProps) {
+/** Sticky header with search, theme, GitHub link and the primary flash action. */
+export function TopBar({ onOpenDrawer, onOpenSearch }: TopBarProps) {
   return (
     <header className="border-border bg-background/80 sticky top-0 z-20 border-b backdrop-blur">
       <div className="flex h-14 items-center gap-2 px-4 md:px-6">
@@ -36,9 +37,11 @@ export function TopBar({ onOpenDrawer }: TopBarProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
-            disabled
-            aria-label="Search (coming soon)"
+            onClick={() => {
+              onOpenSearch()
+            }}
+            aria-label="Search (Ctrl+K)"
+            title="Search (Ctrl+K)"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </Button>
