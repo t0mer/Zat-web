@@ -43,7 +43,18 @@ for (const viewport of VIEWPORTS) {
           return (root?.scrollWidth ?? 0) - window.innerWidth
         })
         expect(overflow, 'horizontal overflow in px').toBeLessThanOrEqual(0)
-        expect(errors).toEqual([])
+        // /releases calls the GitHub proxy. Offline (no GitHub access) the proxy answers 502, and the
+        // browser logs that as a resource error. That one message is expected; anything else still fails.
+        const unexpected =
+          route === '/releases' ? errors.filter((e) => !e.includes('status of 502')) : errors
+        expect(unexpected).toEqual([])
+        if (route === '/releases') {
+          await expect(
+            page.getByText(
+              /Release list is unavailable|Loading releases|Flash this version|No firmware has been published/,
+            ),
+          ).toBeVisible()
+        }
       })
     }
   })
